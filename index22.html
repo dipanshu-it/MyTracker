@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My 2027 Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#7c3a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tracker">
+<meta name="claude:search" content="A 2027 daily tracker styled like a grid-paper notebook. Answer a short check-in each day to fill in a diary line, yes or no habits, an hours graph for sleep, screen and study time, and a 0 to 5 productivity score. A digital bullet journal or habit tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#7c3a24;--paper:#fbf8ef;--line:#d9dde0;--ink:#1f2a5c;--soft:#6b7194;--yes:#6f9e78;--no:#c4695d;--sleep:#8b5cf6;--screen:#2563eb;--study:#06b6d4;--p0:#eef7e9;--p1:#cfe8c4;--p2:#a4d096;--p3:#72b26a;--p4:#448c49;--p5:#1f5c2e}
+@media(prefers-color-scheme:dark){:root{--bg:#1b110e;--paper:#1e1f27;--line:#353744;--ink:#e7e8f5;--soft:#9a9db8;--screen:#5b8cff}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;padding:12px 10px 90px}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:center;gap:14px;color:#fff;margin-bottom:10px}
+header h1{font:700 30px Caveat,cursive;min-width:190px;text-align:center}
+header button{color:#fff;font-size:24px;width:40px;height:40px;border-radius:50%;background:#ffffff22}
+header button:disabled{opacity:.3}
+.tabs{display:flex;gap:6px;max-width:420px;margin:0 auto 10px}
+.tabs button{flex:1;padding:8px;border-radius:10px;background:#ffffff1f;color:#fff;font-weight:600}
+.tabs button.on{background:var(--paper);color:var(--ink)}
+.book{max-width:1150px;margin:auto;display:grid;grid-template-columns:1fr;gap:4px}
+.page{background-color:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:17px 17px;border-radius:14px;padding:12px;min-width:0;box-shadow:0 8px 24px #0005}
+.head{height:92px}.row{height:34px}
+@media(min-width:900px){.book{grid-template-columns:2fr 3fr}.tabs{display:none}}
+@media(max-width:899px){.book[data-tab=diary] #right,.book[data-tab=charts] #left{display:none}}
+</style>
+<style>
+#left label{display:block;font:700 20px Caveat,cursive}
+#quote{width:100%;height:60px;resize:none;background:transparent;border:0;border-bottom:2px solid var(--ink);font:600 20px/1.3 Caveat,cursive}
+.row.day{display:flex;width:100%;align-items:center;gap:8px;text-align:left;border-bottom:1px solid var(--line)}
+.num{width:24px;font-weight:600;text-align:right;flex:none}.wd{width:32px;color:var(--soft);flex:none}
+.note{font:600 19px Caveat,cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.today{background:#f5c54240}
+</style>
+<style>
+.scroll{overflow-x:auto}
+.chart{display:grid;grid-template-columns:28px 180px minmax(260px,1fr) 34px;column-gap:8px;min-width:526px}
+.vh{display:flex;align-items:flex-end;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:600;width:30px;height:92px;justify-content:flex-start;padding:4px 0}
+.cells{display:flex}
+.cell{width:30px;height:34px;padding:2px;flex:none}
+.cell i{display:flex;width:100%;height:100%;border-radius:5px;border:1px solid var(--line);align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:13px}
+.cell i.y{background:var(--yes);border-color:var(--yes)}.cell i.n{background:var(--no);border-color:var(--no)}
+.datecol button{display:block;width:100%;text-align:right;font-weight:600}
+.datecol{position:sticky;left:0;background:var(--paper);z-index:1}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;align-content:center;height:70px}
+.legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--c)}
+@media(max-width:599px){body{padding-left:6px;padding-right:6px}#right{padding:8px 6px}
+.chart{grid-template-columns:18px 126px minmax(0,1fr) 22px;column-gap:4px;min-width:0}
+.cell{width:21px}.vh{width:21px}.chart>div:last-child .cell,.chart>div:last-child .vh{width:22px}.cell{padding:1px}.vh{font-size:10px}.legend{flex-direction:column;flex-wrap:nowrap;justify-content:center}}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font-size:11px}
+.scale{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;align-items:center}
+.sw{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid var(--line);vertical-align:middle}
+.stats{margin-top:10px;font-weight:600;font-size:13px}
+.tools{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;color:#fff;font-size:13px}
+.tools button{color:#fff;text-decoration:underline}
+#status{text-align:center;color:#fff;font-size:12px;margin-top:6px}
+</style>
+<header><button id="prev" aria-label="Previous month">‹</button><h1 id="title"></h1><button id="next" aria-label="Next month">›</button></header>
+<div class="tabs"><button data-t="diary" class="on">📖 Diary</button><button data-t="charts">📊 Charts</button></div>
+<main class="book" id="book" data-tab="diary">
+<section class="page" id="left"><div class="head"><label for="quote">Quote of the month</label><textarea id="quote" maxlength="160" placeholder="Write it here…"></textarea></div><div id="days"></div></section>
+<section class="page" id="right"><div class="scroll"><div class="chart" id="chart"></div></div><div class="scale" id="scale"></div><div class="stats" id="stats"></div></section>
+</main>
+<div id="status"></div>
+<div class="tools"><button id="backup">Copy backup</button><button id="restore">Restore backup</button></div>
+
+<style>
+#go{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:#1f5c2e;color:#fff;font-weight:600;padding:14px 26px;border-radius:40px;box-shadow:0 6px 18px #0007;z-index:5;white-space:nowrap}
+#veil{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
+#veil.open{display:flex}
+#sheet{background:var(--paper);width:100%;max-width:460px;border-radius:20px 20px 0 0;padding:18px 18px 28px;max-height:92vh;overflow:auto}
+@media(min-width:600px){#veil{align-items:center}#sheet{border-radius:20px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top input{background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:12px 0}.bar i{display:block;height:100%;background:var(--yes);border-radius:3px}
+#sheet h2{font:700 27px/1.15 Caveat,cursive;margin:8px 0 14px}
+#sheet textarea{width:100%;min-height:110px;background:transparent;border:1px solid var(--soft);border-radius:10px;padding:10px}
+.opts{display:flex;gap:8px}.opts button{flex:1;padding:16px 0;border-radius:12px;border:2px solid var(--line);font-weight:600;font-size:16px}
+.opts button.sel{outline:3px solid var(--ink)}
+.step{display:flex;align-items:center;justify-content:center;gap:18px}
+.step button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);font-size:26px}
+.step input{width:100px;text-align:center;font-size:32px;font-weight:600;background:transparent;border:0;border-bottom:2px solid var(--ink)}
+.nav{display:flex;justify-content:space-between;margin-top:20px}
+.nav button{padding:10px 18px;border-radius:10px}.nav .main{background:#1f5c2e;color:#fff;font-weight:600}
+</style>
+<button id="go">✏️ Daily check-in</button>
+<div id="veil"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const HABITS=[['college','Study(College)'],['junk','Junk food'],['scroll','Scrolling(>1Hr)'],['dev','Study(Dev)'],['content','Content'],['chess','Chess']];
+const HOURS=[['sleep','Sleep','How many hours did you sleep? 😴'],['screen','Screen time','How many hours of screen time? 📱'],['study','Study time','How many hours did you study? 📚']];
+const STEPS=[{k:'note',t:'text',q:'What happened today? Write the highlights ✨'},
+ ...HABITS.map(([k,n])=>({k,t:'yn',q:{college:'Did you do your college study today?',junk:'Did you eat junk food today?',scroll:'Did you scroll for more than 1 hour?',dev:'Did you study development today?',content:'Did you work on content today?',chess:'Did you play chess today? ♟️'}[k]})),
+ ...HOURS.map(([k,,q])=>({k,t:'num',q})),
+ {k:'prod',t:'rate',q:'How productive was your day, out of 5?'}];
+const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
+const MONTHS='January February March April May June July August September October November December'.split(' ');
+const now=new Date(), todayKey=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+let month=now.getFullYear()===2027?now.getMonth():0;
+let store={m:{},dirty:{}};
+try{const s=JSON.parse(localStorage.getItem('tracker2027'));if(s&&s.m)store=s}catch(e){}
+const persist=()=>{try{localStorage.setItem('tracker2027',JSON.stringify(store))}catch(e){}};
+const mon=m=>store.m[m]||(store.m[m]={quote:'',days:{}});
+const status=t=>$('#status').textContent=t;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+
+function render(){
+ const m=mon(month), n=new Date(2027,month+1,0).getDate();
+ $('#title').textContent=MONTHS[month]+' 2027';
+ $('#prev').disabled=month===0;$('#next').disabled=month===11;
+ if(document.activeElement!==$('#quote'))$('#quote').value=m.quote||'';
+ const days=$('#days');days.textContent='';
+ for(let d=1;d<=n;d++){
+  const key=`2027-${pad(month+1)}-${pad(d)}`, b=el('button','row day'+(key===todayKey?' today':''));
+  b.append(el('span','num',d),el('span','wd',new Date(2027,month,d).toDateString().slice(0,3)),el('span','note',m.days[d]?.note||''));
+  b.onclick=()=>open(key);days.append(b);
+ }
+ chart(m,n);
+ const v=k=>Object.values(m.days).map(x=>x[k]).filter(x=>typeof x==='number');
+ const avg=k=>{const a=v(k);return a.length?(a.reduce((s,x)=>s+x,0)/a.length).toFixed(1):'–'};
+ $('#stats').textContent=`Month average → Sleep ${avg('sleep')} h · Screen ${avg('screen')} h · Study ${avg('study')} h · Productivity ${avg('prod')}/5`;
+}
+function chart(m,n){
+ const c=$('#chart');c.textContent='';
+ const dates=el('div','datecol'), hab=el('div'), graph=el('div'), prod=el('div');
+ dates.append(el('div','head'));
+ const hh=el('div','head cells');HABITS.forEach(h=>hh.append(el('div','vh',h[1])));hab.append(hh);
+ prod.append((()=>{const h=el('div','head');h.append(el('div','vh','Productivity'));return h})());
+ const W=300,H=n*34,max=Math.max(10,...Object.values(m.days).flatMap(x=>HOURS.map(h=>Math.ceil(x[h[0]]||0))));
+ const X=h=>8+h/max*(W-16), Y=d=>(d-.5)*34;
+ const gh=el('div','head');const lg=el('div','legend');
+ HOURS.forEach(([k,name])=>{const s=el('span','',name);s.style.setProperty('--c',`var(--${k})`);lg.append(s)});
+ let axis=`<svg viewBox="0 0 ${W} 22" preserveAspectRatio="none" height="22">`;
+ for(let h=0;h<=max;h+=2)axis+=`<text x="${X(h)}" y="15" text-anchor="middle">${h}h</text>`;
+ gh.append(lg);gh.insertAdjacentHTML('beforeend',axis+'</svg>');graph.append(gh);
+ let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" height="${H}" role="img" aria-label="Hours graph">`;
+ for(let h=0;h<=max;h++)s+=`<path d="M${X(h)} 0V${H}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`;
+ HOURS.forEach(([k,name])=>{
+  let path='',dots='',pen=false;
+  for(let d=1;d<=n;d++){const val=m.days[d]?.[k];
+   if(typeof val!=='number'){pen=false;continue}
+   path+=`${pen?'L':'M'}${X(val)} ${Y(d)}`;pen=true;
+   dots+=`<path d="M${X(val)} ${Y(d)}h.01" stroke="var(--${k})" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>${d}: ${name} ${Number(val)} h</title></path>`;}
+  s+=`<path d="${path}" fill="none" stroke="var(--${k})" stroke-width="2" vector-effect="non-scaling-stroke"/>`+dots;
+ });
+ graph.insertAdjacentHTML('beforeend',s+'</svg>');
+ for(let d=1;d<=n;d++){
+  const key=`2027-${pad(month+1)}-${pad(d)}`,x=m.days[d]||{};
+  const b=el('button','row'+(key===todayKey?' today':''),d);b.onclick=()=>open(key);dates.append(b);
+  const r=el('div','row cells');
+  HABITS.forEach(([k,name])=>{const cell=el('div','cell'),i=el('i',x[k]===true?'y':x[k]===false?'n':'',x[k]===true?'✓':x[k]===false?'✕':'');i.title=name;cell.append(i);r.append(cell)});
+  hab.append(r);
+  const pc=el('div','cell'),p=el('i','',x.prod??'');
+  if(typeof x.prod==='number'){p.style.background=`var(--p${x.prod|0})`;p.style.color=x.prod>2?'#fff':'#14301c'}
+  pc.append(p);prod.append(pc);
+ }
+ c.append(dates,hab,graph,prod);
+ const sc=$('#scale');sc.textContent='Productivity:';
+ for(let i=0;i<6;i++){const w=el('span'),q=el('i','sw');q.style.background=`var(--p${i})`;w.append(q,' '+i);sc.append(w)}
+}
+
+let cur=null;
+function open(key){
+ if(!key.startsWith('2027-'))key='2027-01-01';
+ const mm=+key.slice(5,7)-1,d=+key.slice(8);
+ cur={key,step:0,a:{...(mon(mm).days[d]||{})}};
+ $('#veil').classList.add('open');ask();
+}
+const close=()=>{cur=null;$('#veil').classList.remove('open')};
+function commit(){
+ const mm=+cur.key.slice(5,7)-1,d=+cur.key.slice(8);
+ if(!Object.keys(cur.a).length)return;
+ mon(mm).days[d]={...cur.a};store.dirty[mm+':'+d]=1;persist();month=mm;render();sync();
+}
+function go(delta){commit();cur.step+=delta;ask()}
+function ask(){
+ const s=$('#sheet');s.textContent='';
+ const top=el('div','top'),date=el('input'),x=el('button','','✕ Close');
+ date.type='date';date.min='2027-01-01';date.max='2027-12-31';date.value=cur.key;date.setAttribute('aria-label','Date');
+ date.onchange=()=>{if(date.value.startsWith('2027-'))open(date.value)};
+ x.onclick=()=>{commit();close()};top.append(date,x);s.append(top);
+ const bar=el('div','bar'),fill=el('i');fill.style.width=Math.min(100,cur.step/STEPS.length*100)+'%';bar.append(fill);s.append(bar);
+ const nav=el('div','nav'),back=el('button','','← Back'),next=el('button','main','Next →');
+ back.onclick=()=>go(-1);back.style.visibility=cur.step?'visible':'hidden';next.onclick=()=>go(1);
+ const q=STEPS[cur.step];
+ if(!q){s.append(el('h2','','Saved! Your charts are updated 🎉'));next.textContent='See charts';next.onclick=()=>{close();$('[data-t=charts]').click()};nav.append(back,next);s.append(nav);return}
+ s.append(el('h2','',q.q));
+ const a=cur.a;
+ if(q.t==='text'){const t=el('textarea');t.maxLength=600;t.value=a.note||'';t.placeholder='Short highlights of the day…';t.oninput=()=>a.note=t.value;s.append(t)}
+ else if(q.t==='num'){
+  const w=el('div','step'),i=el('input'),minus=el('button','','−'),plus=el('button','','+');
+  i.type='number';i.min=0;i.max=24;i.step=.5;i.value=a[q.k]??'';i.placeholder='–';i.setAttribute('aria-label',q.q);
+  const set=v=>{if(v===''||isNaN(v))delete a[q.k];else a[q.k]=Math.min(24,Math.max(0,+v))};
+  i.oninput=()=>set(i.value);
+  const bump=v=>{set((a[q.k]??(q.k==='sleep'?7:2)-v)+v);i.value=a[q.k]};
+  minus.onclick=()=>bump(-.5);plus.onclick=()=>bump(.5);w.append(minus,i,plus);s.append(w)}
+ else{
+  const o=el('div','opts');
+  const list=q.t==='yn'?[['Yes',true,'var(--yes)','#fff'],['No',false,'var(--no)','#fff']]:[0,1,2,3,4,5].map(i=>[i,i,`var(--p${i})`,i>2?'#fff':'#14301c']);
+  list.forEach(([label,val,bg,fg])=>{const b=el('button',a[q.k]===val?'sel':'',label);b.style.background=bg;b.style.color=fg;b.onclick=()=>{a[q.k]=val;go(1)};o.append(b)});
+  s.append(o);next.textContent='Skip →'}
+ nav.append(back,next);s.append(nav);
+}
+
+// cloud sync: one private document per month
+let db=null,base=null,ready=false,chain=Promise.resolve();
+function sync(){
+ if(!db||!ready){return}
+ chain=chain.then(async()=>{
+  const months=[...new Set(Object.keys(store.dirty).map(k=>+k.split(':')[0]))];
+  for(const mm of months){
+   const ref=db.doc(base+'/m'+pad(mm+1)),snap=await ref.get();
+   const old=snap.exists?snap.data():{quote:'',days:{}},local=mon(mm);
+   const out={quote:old.quote||'',days:{...old.days}},sent={};
+   for(const k in store.dirty){const[a,d]=k.split(':');if(+a!==mm)continue;sent[k]=store.dirty[k];
+    if(d==='q')out.quote=local.quote;else out.days[d]={...local.days[d]}}
+   const json=JSON.stringify(out);
+   await ref.set(JSON.parse(json));
+   for(const k in sent)if(store.dirty[k]===sent[k])delete store.dirty[k];
+   persist();
+  }
+  status('✓ Saved to your account');
+ }).catch(()=>status('Saved on this device. Cloud sync will retry on your next change.'));
+}
+async function connect(){
+ try{
+  if(!window.claude?.use){status('Saved on this device');return}
+  const[d,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  const id=user&&await user.id();
+  if(!d||!id){status('Saved on this device only');return}
+  db=d;base='data/users/'+id;status('Syncing…');
+  db.collection(base).onSnapshot(q=>{
+   q.docs.forEach(doc=>{const hit=/^m(\d\d)$/.exec(doc.id);if(!hit)return;
+    const mm=+hit[1]-1,c=JSON.parse(JSON.stringify(doc.data())),l=mon(mm),days={...c.days};
+    let quote=c.quote||'';
+    for(const k in store.dirty){const[a,x]=k.split(':');if(+a!==mm)continue;if(x==='q')quote=l.quote;else days[x]=l.days[x]}
+    store.m[mm]={quote,days};});
+   persist();render();
+   if(!q.metadata?.fromCache){ready=true;status('✓ Synced');if(Object.keys(store.dirty).length)sync()}
+  },()=>status('Saved on this device. Cloud sync is unavailable right now.'));
+ }catch(e){status('Saved on this device only')}
+}
+
+$('#prev').onclick=()=>{month--;render()};$('#next').onclick=()=>{month++;render()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{$('#book').dataset.tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b))});
+$('#quote').onchange=()=>{mon(month).quote=$('#quote').value;store.dirty[month+':q']=Date.now();persist();sync()};
+$('#go').onclick=()=>open(todayKey);
+
+function panel(title,value,label,action){
+ cur=null;const s=$('#sheet');s.textContent='';
+ const t=el('textarea');t.value=value;const nav=el('div','nav'),x=el('button','','Close'),ok=el('button','main',label);
+ x.onclick=close;ok.onclick=()=>action(t,ok);nav.append(x,ok);s.append(el('h2','',title),t,nav);$('#veil').classList.add('open');
+}
+$('#backup').onclick=()=>panel('Your backup (keep it in your notes)',JSON.stringify(store.m),'Copy',(t,b)=>{t.select();navigator.clipboard?.writeText(t.value).then(()=>b.textContent='Copied ✓').catch(()=>b.textContent='Long-press to copy')});
+$('#restore').onclick=()=>panel('Paste your backup here','','Restore',(t,b)=>{
+ try{
+  const data=JSON.parse(t.value);let count=0;
+  for(const mm in data){if(!(+mm>=0&&+mm<12))continue;const src=data[mm],l=mon(+mm);
+   if(src.quote){l.quote=String(src.quote);store.dirty[+mm+':q']=Date.now()}
+   for(const d in src.days){if(!(+d>=1&&+d<=31))continue;const a=src.days[d],c={};
+    if(typeof a.note==='string')c.note=a.note;
+    HABITS.forEach(([k])=>{if(typeof a[k]==='boolean')c[k]=a[k]});
+    HOURS.forEach(([k])=>{if(a[k]>=0&&a[k]<=24&&typeof a[k]==='number')c[k]=a[k]});
+    if(Number.isInteger(a.prod)&&a.prod>=0&&a.prod<=5)c.prod=a.prod;
+    l.days[+d]=c;store.dirty[+mm+':'+(+d)]=Date.now();count++}}
+  persist();render();sync();close();status(count+' days restored');
+ }catch(e){b.textContent='That is not a valid backup'}
+});
+
+// keep an open check-in across page updates
+window.claude?.hot?.snapshot(()=>({month,cur}));
+const start=d=>{if(d?.month!=null)month=d.month;render();if(d?.cur){cur=d.cur;$('#veil').classList.add('open');ask()}connect()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+</script>
+</body>
+</html>
