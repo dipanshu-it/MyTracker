@@ -99,10 +99,10 @@ svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font-siz
 <div id="veil"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script>
-const HABITS=[['college','Study(College)'],['junk','Junk food'],['scroll','Scrolling(>1Hr)'],['dev','Study(Dev)'],['content','Content'],['chess','Chess']];
+const HABITS=[['college','Study(College)'],['junk','Junk food'],['scroll','Scrolling(<1Hr)'],['dev','Study(Dev)'],['content','Content'],['chess','Chess']];
 const HOURS=[['sleep','Sleep','How many hours did you sleep? 😴'],['screen','Screen time','How many hours of screen time? 📱'],['study','Study time','How many hours did you study? 📚']];
 const STEPS=[{k:'note',t:'text',q:'What happened today? Write the highlights ✨'},
- ...HABITS.map(([k,n])=>({k,t:'yn',q:{college:'Did you do your college study today?',junk:'Did you eat junk food today?',scroll:'Did you scroll for more than 1 hour?',dev:'Did you study development today?',content:'Did you work on content today?',chess:'Did you play chess today? ♟️'}[k]})),
+ ...HABITS.map(([k,n])=>({k,t:'yn',q:{college:'Did you do your college study today?',junk:'Did you eat junk food today?',scroll:'Did you scroll for less than 1 hour?',dev:'Did you study development today?',content:'Did you work on content today?',chess:'Did you play chess today? ♟️'}[k]})),
  ...HOURS.map(([k,,q])=>({k,t:'num',q})),
  {k:'prod',t:'rate',q:'How productive was your day, out of 5?'}];
 const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
